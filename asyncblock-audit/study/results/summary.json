@@ -1,0 +1,45 @@
+{
+  "snapshot_date": "2026-12-30",
+  "projects": 18,
+  "files_scanned": 6619,
+  "prod_findings": 4,
+  "test_findings": 18,
+  "high": 2,
+  "medium": 0,
+  "low": 2,
+  "direct": 3,
+  "indirect": 1,
+  "fixable": 2,
+  "baseline_direct_calls": 196,
+  "parse_errors": 0,
+  "by_project": {
+    "aiogram": 0,
+    "aiohttp": 1,
+    "anyio": 1,
+    "asyncpg": 1,
+    "fastapi": 0,
+    "graphql-core": 0,
+    "httpx": 0,
+    "litestar": 0,
+    "pydantic": 0,
+    "pytest-asyncio": 0,
+    "quart": 0,
+    "redis-py": 1,
+    "starlette": 0,
+    "tortoise-orm": 0,
+    "trio": 0,
+    "uvicorn": 0,
+    "flask": 0,
+    "requests": 0
+  },
+  "by_rule": {
+    "ASB003": 1,
+    "ASB004": 2,
+    "ASB005": 1
+  },
+  "by_category": {
+    "filesystem": 2,
+    "subprocess": 1,
+    "sync-helper": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "reviewed": 4,
+  "expected": 4,
+  "decisions": {
+    "true_positive": 4
+  },
+  "scopes": {
+    "benchmark": 1,
+    "docs": 1,
+    "example": 1,
+    "library": 1
+  },
+  "actionability": {
+    "low": 3,
+    "medium": 1
+  },
+  "precision": 1.0,
+  "library_actionable": 1
+}

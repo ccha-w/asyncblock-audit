@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AsyncBlock 审计报告</title><style>
+:root{--ink:#14231f;--muted:#5d6e68;--paper:#f6f3ea;--card:#fffdf7;--line:#d9d4c4;
+--teal:#0c6c61;--teal-2:#d8ede7;--amber:#a76506;--red:#a43232;--blue:#315c91;
+--shadow:0 10px 30px rgba(28,42,35,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",
+"Noto Sans SC",system-ui,sans-serif;line-height:1.55}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:-1;
+background:radial-gradient(circle at 8% 0%,#c7e4da 0,transparent 34%),
+radial-gradient(circle at 100% 12%,#f0d8a9 0,transparent 28%)}
+a{color:var(--teal)}code,pre{font-family:"Cascadia Code","JetBrains Mono",Consolas,monospace}
+.wrap{max-width:1180px;margin:auto;padding:32px 24px 64px}
+header.hero{border-top:6px solid var(--ink);padding-top:24px;margin-bottom:26px}
+.eyebrow{font:700 12px/1.4 "Cascadia Code",Consolas,monospace;letter-spacing:.16em;color:var(--teal);
+text-transform:uppercase}
+h1{font-family:Georgia,"Noto Serif SC","SimSun",serif;font-size:clamp(38px,6vw,76px);
+line-height:1.04;letter-spacing:-.045em;margin:14px 0 12px;max-width:960px}
+.lead{font-size:17px;color:var(--muted);max-width:760px;margin:0}
+.hero-meta{margin-top:20px;color:var(--muted);font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:28px 0 22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 13px;
+box-shadow:var(--shadow)}
+.stat b{display:block;font:700 34px/1.1 Georgia,serif;letter-spacing:-.03em}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.high b{color:var(--red)}.stat.medium b{color:var(--amber)}.stat.low b{color:var(--blue)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+padding:22px;margin:18px 0}
+.panel h2{font:700 21px/1.2 Georgia,"Noto Serif SC","SimSun",serif;margin:0 0 14px}
+.rule-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.rule{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fbf9f2}
+.rule .rid{font:700 12px "Cascadia Code",Consolas,monospace;color:var(--teal)}
+.rule strong{display:block;font-size:14px;margin:5px 0 5px}.rule p{margin:0;color:var(--muted);font-size:12px}
+.rule .count{float:right;font-weight:700;color:var(--ink)}
+.filters{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+.control{display:flex;flex-direction:column;gap:5px}.control label{font-size:11px;font-weight:700;
+color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+select,input{font:inherit;border:1px solid var(--line);border-radius:10px;background:white;
+color:var(--ink);padding:10px 12px;min-height:42px}
+input{min-width:270px;flex:1}.visible{margin-left:auto;color:var(--muted);font-size:13px;padding-bottom:10px}
+.finding{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:12px 0;
+overflow:hidden;box-shadow:0 4px 16px rgba(28,42,35,.045)}
+.finding[hidden]{display:none}
+.finding-top{padding:18px 20px 12px;border-left:6px solid var(--line)}
+.finding.sev-high .finding-top{border-left-color:var(--red)}.finding.sev-medium .finding-top{border-left-color:var(--amber)}
+.finding.sev-low .finding-top{border-left-color:var(--blue)}
+.badges{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.badge{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;
+line-height:1.45;background:#ece9dd;color:var(--ink)}
+.badge.id{font-family:"Cascadia Code",Consolas,monospace;background:var(--teal-2);color:var(--teal)}
+.badge.high{background:#f8dcd8;color:var(--red)}.badge.medium{background:#f8e6bd;color:var(--amber)}
+.badge.low{background:#dbe7f7;color:var(--blue)}.badge.fix{background:#d8ede7;color:var(--teal)}
+.finding h3{font:600 18px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;margin:0 0 6px}
+.finding h3 a{text-decoration:none;color:var(--ink)}
+.msg{margin:0 0 10px;color:var(--muted);font-size:14px}
+.loc{font:12px/1.5 "Cascadia Code",Consolas,monospace;color:var(--muted)}
+pre.code{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 16px;background:#162a25;
+color:#e7f2ed;border-radius:9px;font-size:12.5px;line-height:1.55}
+.finding details{border-top:1px dashed var(--line);margin-top:13px;padding-top:11px}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:13px}
+.chain{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.chain li{display:grid;grid-template-columns:76px 1fr;gap:9px;align-items:start;font-size:12px}
+.chain .role{font:700 10px "Cascadia Code",Consolas,monospace;text-transform:uppercase;
+background:#eee9dc;padding:3px 6px;border-radius:5px;text-align:center}
+.chain code{overflow-wrap:anywhere}.chain .step{color:var(--muted);font-size:11px}
+.note{font-size:12px;color:var(--muted);margin-top:12px}.empty{padding:30px;text-align:center;color:var(--muted)}
+footer{margin-top:30px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.rule-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wrap{padding:20px 14px 40px}.stats{grid-template-columns:repeat(2,1fr)}
+.rule-grid{grid-template-columns:1fr}.control{width:100%}input{min-width:0;width:100%}.visible{margin-left:0}}
+@media print{body:before{display:none}.wrap{max-width:none;padding:0}.filters{display:none}
+.panel,.finding{box-shadow:none;break-inside:avoid}.finding details{display:block}}
+</style></head>
+<body><main class="wrap">
+<header class="hero">
+  <div class="eyebrow">AsyncBlock / event-loop blocking audit / v1.0.0</div>
+  <h1>AsyncBlock 审计报告</h1>
+  <p class="lead">静态识别 async 路径上的同步阻塞调用。范围感知的 LibCST 分析器追踪导入别名、async 作用域与同文件同步辅助函数，
+  只把有证据的调用路径交给审阅者。</p>
+  <div class="hero-meta"><span>范围：1 个 Python 文件</span>
+  <span>跳过：0 个（测试/排除/默认忽略）</span>
+  <span>解析失败：0 个</span>
+  <span>固定规则集：ASB001–ASB005</span></div>
+</header>
+<section class="stats" aria-label="审计摘要">
+  <div class="stat high"><b>3</b><span>高严重度</span></div>
+  <div class="stat medium"><b>1</b><span>中严重度</span></div>
+  <div class="stat low"><b>0</b><span>低严重度</span></div>
+  <div class="stat"><b>4</b><span>可生成自动修复</span></div>
+  <div class="stat"><b>4</b><span>发现总数</span></div>
+  <div class="stat"><b>1</b><span>已扫描文件</span></div>
+</section>
+<section class="panel"><h2>规则分布</h2><div class="rule-grid"><div class="rule"><span class="count">1</span><span class="rid">ASB001</span><strong>Blocking sleep in async function</strong><p>time.sleep() suspends the thread running the event loop.</p></div><div class="rule"><span class="count">1</span><span class="rid">ASB002</span><strong>Synchronous HTTP call in async function</strong><p>Top-level requests/httpx helpers and urllib.request calls wait synchronously for network I/O.</p></div><div class="rule"><span class="count">2</span><span class="rid">ASB005</span><strong>Async function reaches blocking call through sync helper</strong><p>A local synchronous helper called from an async function directly or transitively reaches a blocking call.</p></div></div>
+<p class="note">ASB004 打开文件只作为低严重度线索，不自动改写：小文件同步读取可能是合理的，
+而把 open() 直接作为 asyncio.to_thread() 的参数仍然是同步调用。人工判断后再重构完整 I/O 操作。</p></section>
+
+<section class="panel" aria-label="发现列表">
+  <h2>发现与证据链</h2>
+  <div class="filters">
+    <div class="control"><label for="severity">严重度</label><select id="severity"><option value="">全部</option>
+    <option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></div>
+    <div class="control"><label for="rule">规则</label><select id="rule"><option value="">全部规则</option><option value="ASB001">ASB001 · Blocking sleep in async function（1）</option><option value="ASB002">ASB002 · Synchronous HTTP call in async function（1）</option><option value="ASB005">ASB005 · Async function reaches blocking call through sync helper（2）</option></select></div>
+    <div class="control" style="flex:1"><label for="search">搜索</label><input id="search" type="search"
+      placeholder="文件、函数、API、规则编号…"></div>
+    <div class="visible" id="shown">4 / 4 条</div>
+  </div>
+  <article class="finding sev-high" data-severity="high" data-rule="ASB005" data-search="asb005 asb002 sync-helper high async function fetch_with_legacy_helper reaches blocking requests.get() through synchronous helper chain lookup -&gt; requests.get. demo.py fetch_with_legacy_helper lookup return lookup(url) lookup fetch_with_legacy_helper requests.get lookup"><div class="finding-top"><div class="badges"><span class="badge high">高危</span><span class="badge id">ASB005</span><span class="badge">同步辅助函数</span><span class="badge">经同步辅助函数 · 根因 ASB002</span><span class="badge fix">可自动修复</span></div><h3><a href="#f-540206fabbae1f61">Async function fetch_with_legacy_helper reaches blocking requests.get() through synchronous helper chain lookup -&gt; requests.get.</a></h3><p class="msg">触发 API：<code>lookup()</code> · async 函数：<code>fetch_with_legacy_helper</code></p><div class="loc" id="f-540206fabbae1f61">demo.py:32:12</div><pre class="code">return lookup(url)</pre><details><summary>查看证据链（2 跳）</summary><ol class="chain"><li><span class="role">辅助调用</span><span><code>fetch_with_legacy_helper → lookup()</code><span class="step"> · 第 32 行 · ASB005</span><br><code class="step">return lookup(url)</code></span></li><li><span class="role">阻塞点</span><span><code>lookup → requests.get()</code><span class="step"> · 第 27 行 · ASB002</span><br><code class="step">return requests.get(url, timeout=5)</code></span></li></ol><p class="note">根因规则 ASB002；置信度 medium；指纹 540206fabbae1f61。</p></details></div></article><article class="finding sev-medium" data-severity="medium" data-rule="ASB001" data-search="asb001 asb001 sleep medium blocking call time.sleep() inside async function main pauses the event-loop thread. demo.py main time.sleep time.sleep(0.1) time.sleep main"><div class="finding-top"><div class="badges"><span class="badge medium">中危</span><span class="badge id">ASB001</span><span class="badge">阻塞休眠</span><span class="badge">直接调用</span><span class="badge fix">可自动修复</span></div><h3><a href="#f-c84e61263383673b">Blocking call time.sleep() inside async function main pauses the event-loop thread.</a></h3><p class="msg">触发 API：<code>time.sleep()</code> · async 函数：<code>main</code></p><div class="loc" id="f-c84e61263383673b">demo.py:37:5</div><pre class="code">time.sleep(0.1)</pre><details><summary>查看调用位置与指纹</summary><ol class="chain"><li><span class="role">阻塞点</span><span><code>main → time.sleep()</code><span class="step"> · 第 37 行 · ASB001</span><br><code class="step">time.sleep(0.1)</code></span></li></ol><p class="note">置信度 high；指纹 c84e61263383673b。</p></details></div></article><article class="finding sev-high" data-severity="high" data-rule="ASB002" data-search="asb002 asb002 sync-http high blocking call requests.get() inside async function main pauses the event-loop thread. demo.py main requests.get first = requests.get(&quot;https://example.test/&quot;, timeout=5) requests.get main"><div class="finding-top"><div class="badges"><span class="badge high">高危</span><span class="badge id">ASB002</span><span class="badge">同步网络请求</span><span class="badge">直接调用</span><span class="badge fix">可自动修复</span></div><h3><a href="#f-a26d0548023d99df">Blocking call requests.get() inside async function main pauses the event-loop thread.</a></h3><p class="msg">触发 API：<code>requests.get()</code> · async 函数：<code>main</code></p><div class="loc" id="f-a26d0548023d99df">demo.py:40:13</div><pre class="code">first = requests.get(&quot;https://example.test/&quot;, timeout=5)</pre><details><summary>查看调用位置与指纹</summary><ol class="chain"><li><span class="role">阻塞点</span><span><code>main → requests.get()</code><span class="step"> · 第 40 行 · ASB002</span><br><code class="step">first = requests.get(&quot;https://example.test/&quot;, timeout=5)</code></span></li></ol><p class="note">置信度 high；指纹 a26d0548023d99df。</p></details></div></article><article class="finding sev-high" data-severity="high" data-rule="ASB005" data-search="asb005 asb003 sync-helper high async function main reaches blocking subprocess.run() through synchronous helper chain legacy_status -&gt; subprocess.run. demo.py main legacy_status status = legacy_status() legacy_status main subprocess.run legacy_status"><div class="finding-top"><div class="badges"><span class="badge high">高危</span><span class="badge id">ASB005</span><span class="badge">同步辅助函数</span><span class="badge">经同步辅助函数 · 根因 ASB003</span><span class="badge fix">可自动修复</span></div><h3><a href="#f-a8023e861fa8179f">Async function main reaches blocking subprocess.run() through synchronous helper chain legacy_status -&gt; subprocess.run.</a></h3><p class="msg">触发 API：<code>legacy_status()</code> · async 函数：<code>main</code></p><div class="loc" id="f-a8023e861fa8179f">demo.py:46:14</div><pre class="code">status = legacy_status()</pre><details><summary>查看证据链（2 跳）</summary><ol class="chain"><li><span class="role">辅助调用</span><span><code>main → legacy_status()</code><span class="step"> · 第 46 行 · ASB005</span><br><code class="step">status = legacy_status()</code></span></li><li><span class="role">阻塞点</span><span><code>legacy_status → subprocess.run()</code><span class="step"> · 第 18 行 · ASB003</span><br><code class="step">return subprocess.run(</code></span></li></ol><p class="note">根因规则 ASB003；置信度 medium；指纹 a8023e861fa8179f。</p></details></div></article>
+  <div class="empty" id="empty" hidden>没有符合当前筛选条件的发现。</div>
+  
+</section>
+<footer>AsyncBlock 1.0.0 · 此文件不加载网络资源，可直接归档或打印。自动修复需要人工审阅：
+  asyncio.to_thread() 会改变线程与异常传播语义；CPU 密集任务不等同于 I/O 阻塞，需另行选择进程池或重构。</footer>
+</main><script>
+(function(){
+  const sev=document.getElementById('severity');
+  const rule=document.getElementById('rule');
+  const search=document.getElementById('search');
+  const cards=Array.from(document.querySelectorAll('.finding'));
+  const shown=document.getElementById('shown');
+  function apply(){
+    const s=sev.value, r=rule.value, q=search.value.trim().toLowerCase();
+    let n=0;
+    for(const card of cards){
+      const ok=(!s||card.dataset.severity===s)&&(!r||card.dataset.rule===r)&&
+        (!q||card.dataset.search.includes(q));
+      card.hidden=!ok; if(ok)n++;
+    }
+    shown.textContent=n+' / '+cards.length+' 条';
+    const empty=document.getElementById('empty');
+    if(empty) empty.hidden=n!==0;
+  }
+  sev.addEventListener('change',apply); rule.addEventListener('change',apply);
+  search.addEventListener('input',apply); apply();
+})();
+</script></body></html>

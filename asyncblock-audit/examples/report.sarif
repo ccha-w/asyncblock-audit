@@ -1,0 +1,281 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "AsyncBlock",
+          "version": "1.0.0",
+          "semanticVersion": "1.0.0",
+          "rules": [
+            {
+              "id": "ASB005",
+              "name": "blocking-sync-helper",
+              "shortDescription": {
+                "text": "Async function reaches blocking call through sync helper"
+              },
+              "fullDescription": {
+                "text": "A local synchronous helper called from an async function directly or transitively reaches a blocking call."
+              },
+              "help": {
+                "text": "Make the complete helper path asynchronous, or run the synchronous helper in a worker thread with asyncio.to_thread() and await it.",
+                "markdown": "**Async function reaches blocking call through sync helper**\n\nA local synchronous helper called from an async function directly or transitively reaches a blocking call.\n\nMake the complete helper path asynchronous, or run the synchronous helper in a worker thread with asyncio.to_thread() and await it."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "async",
+                  "blocking",
+                  "sync-helper"
+                ]
+              }
+            },
+            {
+              "id": "ASB001",
+              "name": "blocking-sleep",
+              "shortDescription": {
+                "text": "Blocking sleep in async function"
+              },
+              "fullDescription": {
+                "text": "time.sleep() suspends the thread running the event loop."
+              },
+              "help": {
+                "text": "Use asyncio.sleep() for delays, or asyncio.to_thread(time.sleep, ...) when a genuinely blocking wait is required.",
+                "markdown": "**Blocking sleep in async function**\n\ntime.sleep() suspends the thread running the event loop.\n\nUse asyncio.sleep() for delays, or asyncio.to_thread(time.sleep, ...) when a genuinely blocking wait is required."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "async",
+                  "blocking",
+                  "sleep"
+                ]
+              }
+            },
+            {
+              "id": "ASB002",
+              "name": "sync-http",
+              "shortDescription": {
+                "text": "Synchronous HTTP call in async function"
+              },
+              "fullDescription": {
+                "text": "Top-level requests/httpx helpers and urllib.request calls wait synchronously for network I/O."
+              },
+              "help": {
+                "text": "Use an asynchronous client (for example httpx.AsyncClient or aiohttp.ClientSession), or isolate a legacy call with asyncio.to_thread().",
+                "markdown": "**Synchronous HTTP call in async function**\n\nTop-level requests/httpx helpers and urllib.request calls wait synchronously for network I/O.\n\nUse an asynchronous client (for example httpx.AsyncClient or aiohttp.ClientSession), or isolate a legacy call with asyncio.to_thread()."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "async",
+                  "blocking",
+                  "sync-http"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "columnKind": "unicodeCodePoints",
+      "artifacts": [
+        {
+          "location": {
+            "uri": "demo.py"
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "ASB005",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Async function fetch_with_legacy_helper reaches blocking requests.get() through synchronous helper chain lookup -> requests.get."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "demo.py"
+                },
+                "region": {
+                  "startLine": 32,
+                  "startColumn": 12,
+                  "endLine": 32,
+                  "endColumn": 23,
+                  "snippet": {
+                    "text": "return lookup(url)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "asyncblock/v1": "540206fabbae1f61"
+          },
+          "properties": {
+            "direct": false,
+            "rootRuleId": "ASB002",
+            "confidence": "medium",
+            "fixable": true,
+            "isTest": false
+          },
+          "relatedLocations": [
+            {
+              "id": 2,
+              "message": {
+                "text": "sink: requests.get() in lookup"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "demo.py"
+                },
+                "region": {
+                  "startLine": 27,
+                  "startColumn": 12,
+                  "endLine": 27,
+                  "endColumn": 40
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ASB001",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "Blocking call time.sleep() inside async function main pauses the event-loop thread."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "demo.py"
+                },
+                "region": {
+                  "startLine": 37,
+                  "startColumn": 5,
+                  "endLine": 37,
+                  "endColumn": 20,
+                  "snippet": {
+                    "text": "time.sleep(0.1)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "asyncblock/v1": "c84e61263383673b"
+          },
+          "properties": {
+            "direct": true,
+            "rootRuleId": "ASB001",
+            "confidence": "high",
+            "fixable": true,
+            "isTest": false
+          }
+        },
+        {
+          "ruleId": "ASB002",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Blocking call requests.get() inside async function main pauses the event-loop thread."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "demo.py"
+                },
+                "region": {
+                  "startLine": 40,
+                  "startColumn": 13,
+                  "endLine": 40,
+                  "endColumn": 61,
+                  "snippet": {
+                    "text": "first = requests.get(\"https://example.test/\", timeout=5)"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "asyncblock/v1": "a26d0548023d99df"
+          },
+          "properties": {
+            "direct": true,
+            "rootRuleId": "ASB002",
+            "confidence": "high",
+            "fixable": true,
+            "isTest": false
+          }
+        },
+        {
+          "ruleId": "ASB005",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Async function main reaches blocking subprocess.run() through synchronous helper chain legacy_status -> subprocess.run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "demo.py"
+                },
+                "region": {
+                  "startLine": 46,
+                  "startColumn": 14,
+                  "endLine": 46,
+                  "endColumn": 29,
+                  "snippet": {
+                    "text": "status = legacy_status()"
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "asyncblock/v1": "a8023e861fa8179f"
+          },
+          "properties": {
+            "direct": false,
+            "rootRuleId": "ASB003",
+            "confidence": "medium",
+            "fixable": true,
+            "isTest": false
+          },
+          "relatedLocations": [
+            {
+              "id": 2,
+              "message": {
+                "text": "sink: subprocess.run() in legacy_status"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "demo.py"
+                },
+                "region": {
+                  "startLine": 18,
+                  "startColumn": 12,
+                  "endLine": 23,
+                  "endColumn": 6
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

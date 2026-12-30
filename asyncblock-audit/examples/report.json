@@ -1,0 +1,197 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "AsyncBlock",
+    "command": "asyncblock",
+    "version": "1.0.0"
+  },
+  "root": ".",
+  "summary": {
+    "files_scanned": 1,
+    "files_skipped": 0,
+    "findings": 4,
+    "by_severity": {
+      "high": 3,
+      "medium": 1,
+      "low": 0
+    },
+    "by_rule": {
+      "ASB001": 1,
+      "ASB002": 1,
+      "ASB005": 2
+    },
+    "by_category": {
+      "sleep": 1,
+      "sync-helper": 2,
+      "sync-http": 1
+    },
+    "by_kind": {
+      "direct": 2,
+      "indirect": 2
+    },
+    "fixable": 4,
+    "production": 4,
+    "tests": 0,
+    "parse_errors": 0
+  },
+  "files": [
+    "demo.py"
+  ],
+  "parse_errors": [],
+  "findings": [
+    {
+      "rule_id": "ASB005",
+      "root_rule_id": "ASB002",
+      "category": "sync-helper",
+      "severity": "high",
+      "confidence": "medium",
+      "message": "Async function fetch_with_legacy_helper reaches blocking requests.get() through synchronous helper chain lookup -> requests.get.",
+      "path": "demo.py",
+      "line": 32,
+      "column": 11,
+      "end_line": 32,
+      "end_column": 22,
+      "function": "fetch_with_legacy_helper",
+      "target": "lookup",
+      "snippet": "return lookup(url)",
+      "is_test": false,
+      "direct": false,
+      "fixable": true,
+      "fingerprint": "540206fabbae1f61",
+      "evidence": [
+        {
+          "role": "helper-call",
+          "function": "fetch_with_legacy_helper",
+          "target": "lookup",
+          "rule_id": "ASB005",
+          "line": 32,
+          "column": 11,
+          "end_line": 32,
+          "end_column": 22,
+          "snippet": "return lookup(url)"
+        },
+        {
+          "role": "sink",
+          "function": "lookup",
+          "target": "requests.get",
+          "rule_id": "ASB002",
+          "line": 27,
+          "column": 11,
+          "end_line": 27,
+          "end_column": 39,
+          "snippet": "return requests.get(url, timeout=5)"
+        }
+      ]
+    },
+    {
+      "rule_id": "ASB001",
+      "root_rule_id": "ASB001",
+      "category": "sleep",
+      "severity": "medium",
+      "confidence": "high",
+      "message": "Blocking call time.sleep() inside async function main pauses the event-loop thread.",
+      "path": "demo.py",
+      "line": 37,
+      "column": 4,
+      "end_line": 37,
+      "end_column": 19,
+      "function": "main",
+      "target": "time.sleep",
+      "snippet": "time.sleep(0.1)",
+      "is_test": false,
+      "direct": true,
+      "fixable": true,
+      "fingerprint": "c84e61263383673b",
+      "evidence": [
+        {
+          "role": "sink",
+          "function": "main",
+          "target": "time.sleep",
+          "rule_id": "ASB001",
+          "line": 37,
+          "column": 4,
+          "end_line": 37,
+          "end_column": 19,
+          "snippet": "time.sleep(0.1)"
+        }
+      ]
+    },
+    {
+      "rule_id": "ASB002",
+      "root_rule_id": "ASB002",
+      "category": "sync-http",
+      "severity": "high",
+      "confidence": "high",
+      "message": "Blocking call requests.get() inside async function main pauses the event-loop thread.",
+      "path": "demo.py",
+      "line": 40,
+      "column": 12,
+      "end_line": 40,
+      "end_column": 60,
+      "function": "main",
+      "target": "requests.get",
+      "snippet": "first = requests.get(\"https://example.test/\", timeout=5)",
+      "is_test": false,
+      "direct": true,
+      "fixable": true,
+      "fingerprint": "a26d0548023d99df",
+      "evidence": [
+        {
+          "role": "sink",
+          "function": "main",
+          "target": "requests.get",
+          "rule_id": "ASB002",
+          "line": 40,
+          "column": 12,
+          "end_line": 40,
+          "end_column": 60,
+          "snippet": "first = requests.get(\"https://example.test/\", timeout=5)"
+        }
+      ]
+    },
+    {
+      "rule_id": "ASB005",
+      "root_rule_id": "ASB003",
+      "category": "sync-helper",
+      "severity": "high",
+      "confidence": "medium",
+      "message": "Async function main reaches blocking subprocess.run() through synchronous helper chain legacy_status -> subprocess.run.",
+      "path": "demo.py",
+      "line": 46,
+      "column": 13,
+      "end_line": 46,
+      "end_column": 28,
+      "function": "main",
+      "target": "legacy_status",
+      "snippet": "status = legacy_status()",
+      "is_test": false,
+      "direct": false,
+      "fixable": true,
+      "fingerprint": "a8023e861fa8179f",
+      "evidence": [
+        {
+          "role": "helper-call",
+          "function": "main",
+          "target": "legacy_status",
+          "rule_id": "ASB005",
+          "line": 46,
+          "column": 13,
+          "end_line": 46,
+          "end_column": 28,
+          "snippet": "status = legacy_status()"
+        },
+        {
+          "role": "sink",
+          "function": "legacy_status",
+          "target": "subprocess.run",
+          "rule_id": "ASB003",
+          "line": 18,
+          "column": 11,
+          "end_line": 23,
+          "end_column": 5,
+          "snippet": "return subprocess.run("
+        }
+      ]
+    }
+  ]
+}

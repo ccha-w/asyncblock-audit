@@ -1,0 +1,13 @@
+AsyncBlock — 4 finding(s) in 1 file(s)
+  high 3  medium 1  low 0  | fixable 4  | skipped 0  | parse errors 0
+
+HIGH   ASB005  demo.py:32:12  [helper -> ASB002; fixable]
+       lookup() in fetch_with_legacy_helper — Async function fetch_with_legacy_helper reaches blocking requests.get() through synchronous helper chain lookup -> requests.get.
+       evidence: lookup@32 -> requests.get@27
+MEDIUM ASB001  demo.py:37:5  [direct; fixable]
+       time.sleep() in main — Blocking call time.sleep() inside async function main pauses the event-loop thread.
+HIGH   ASB002  demo.py:40:13  [direct; fixable]
+       requests.get() in main — Blocking call requests.get() inside async function main pauses the event-loop thread.
+HIGH   ASB005  demo.py:46:14  [helper -> ASB003; fixable]
+       legacy_status() in main — Async function main reaches blocking subprocess.run() through synchronous helper chain legacy_status -> subprocess.run.
+       evidence: legacy_status@46 -> subprocess.run@18

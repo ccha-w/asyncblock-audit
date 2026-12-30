@@ -1,0 +1,16 @@
+libcst<2,>=1.4
+
+[:python_version < "3.11"]
+tomli>=2.0
+
+[dev]
+pytest<9,>=8
+pytest-cov<7,>=5
+ruff<1,>=0.8
+build<2,>=1
+
+[report]
+python-docx<2,>=1.1
+Pillow<13,>=10
+reportlab<5,>=4
+lxml<7,>=4.9

@@ -1,0 +1,70 @@
+[
+  {
+    "project": "aiohttp",
+    "path": "examples/web_ws.py",
+    "finding_count": 1,
+    "rule_ids": [
+      "ASB004"
+    ],
+    "changed": false,
+    "applied": [],
+    "skipped": [],
+    "error": null,
+    "original_compiles": true,
+    "fixed_compiles": null,
+    "remaining_findings": 1,
+    "diff": ""
+  },
+  {
+    "project": "anyio",
+    "path": "docs/snippets/fileio/wrap_file.py",
+    "finding_count": 1,
+    "rule_ids": [
+      "ASB004"
+    ],
+    "changed": false,
+    "applied": [],
+    "skipped": [],
+    "error": null,
+    "original_compiles": true,
+    "fixed_compiles": null,
+    "remaining_findings": 1,
+    "diff": ""
+  },
+  {
+    "project": "asyncpg",
+    "path": "asyncpg/cluster.py",
+    "finding_count": 1,
+    "rule_ids": [
+      "ASB005"
+    ],
+    "changed": true,
+    "applied": [
+      "ASB005"
+    ],
+    "skipped": [],
+    "error": null,
+    "original_compiles": true,
+    "fixed_compiles": true,
+    "remaining_findings": 0,
+    "diff": "--- a/asyncpg/asyncpg/cluster.py\n+++ b/asyncpg/asyncpg/cluster.py\n@@ -5,6 +5,7 @@\n # the Apache 2.0 License: http://www.apache.org/licenses/LICENSE-2.0\n \n \n+import asyncio as _asyncblock_asyncio\n import asyncio\n import os\n import os.path\n@@ -125,7 +126,7 @@\n                     process.returncode, stderr))\n \n     async def connect(self, loop=None, **kwargs):\n-        conn_info = self.get_connection_spec()\n+        conn_info = (await _asyncblock_asyncio.to_thread(self.get_connection_spec))\n         conn_info.update(kwargs)\n         return await asyncpg.connect(loop=loop, **conn_info)\n \n"
+  },
+  {
+    "project": "redis-py",
+    "path": "benchmarks/otel_benchmark.py",
+    "finding_count": 1,
+    "rule_ids": [
+      "ASB003"
+    ],
+    "changed": true,
+    "applied": [
+      "ASB003"
+    ],
+    "skipped": [],
+    "error": null,
+    "original_compiles": true,
+    "fixed_compiles": true,
+    "remaining_findings": 0,
+    "diff": "--- a/redis-py/benchmarks/otel_benchmark.py\n+++ b/redis-py/benchmarks/otel_benchmark.py\n@@ -26,6 +26,7 @@\n     python -m benchmarks.otel_benchmark --scenario otel_enabled_http --metric-groups command,pubsub\n     python -m benchmarks.otel_benchmark --scenario otel_enabled_http --metric-groups all\n \"\"\"\n+import asyncio as _asyncblock_asyncio\n \n import argparse\n import asyncio\n@@ -915,10 +916,9 @@\n     with TemporaryDirectory() as tmpdir:\n         print(f\"  Cloning repository at tag {tag}...\")\n         try:\n-            subprocess.run(\n-                [\"git\", \"clone\", \"--depth\", \"1\", \"--branch\", tag, str(repo_root), tmpdir],\n+            (await _asyncblock_asyncio.to_thread(subprocess.run, [\"git\", \"clone\", \"--depth\", \"1\", \"--branch\", tag, str(repo_root), tmpdir],\n                 check=True, capture_output=True, text=True\n-            )\n+            ))\n         except subprocess.CalledProcessError as e:\n             print(f\"  ERROR: Failed to clone tag {tag}: {e.stderr}\")\n             return None\n"
+  }
+]

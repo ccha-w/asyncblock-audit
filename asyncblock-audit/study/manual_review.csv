@@ -1,0 +1,5 @@
+project,fingerprint,rule_id,path,line,decision,scope,actionability,rationale
+aiohttp,305357b689e7aeda,ASB004,examples/web_ws.py,20,true_positive,example,low,"async def wshandler 在 websocket 握手不可用时用 with open(WS_FILE, 'rb') 同步读取本地 HTML；位于 examples 示例而非核心库路径，风险取决于文件大小与存储介质。"
+anyio,d3c7f6d582f98afa,ASB004,docs/snippets/fileio/wrap_file.py,5,true_positive,docs,low,"docs/snippets/fileio/wrap_file.py 的 async def main 在异步迭代 wrap_file() 之前同步 open(...)；机制准确，属于展示用文档片段，不是产品运行路径。"
+asyncpg,41667ed510f2d82c,ASB005,asyncpg/cluster.py,128,true_positive,library,medium,"async Cluster.connect 调用同步 get_connection_spec()（第 322 行），后者调用 get_status()（第 104 行）并执行 subprocess.run(['pg_ctl','status',...])；逐跳核对源码成立。该模块是随包分发的集群管理/测试辅助工具，并非热点查询路径。"
+redis-py,937e2cadffaa0fc7,ASB003,benchmarks/otel_benchmark.py,918,true_positive,benchmark,low,"async run_baseline_scenario_async 在事件循环线程直接 subprocess.run(['git','clone',...]) 并等待完成；位于 benchmarks 脚本，非 redis 客户端运行时。修复需同时审阅后续 sys.path 修改与模块导入的线程交互。"
