@@ -111,7 +111,7 @@ asyncblock rules ASB002 --format json
 ## 结果格式
 
 - `--format table`：终端摘要，适合开发时快速查看。
-- `--format json`：稳定的数据契约（见 [docs/OUTPUT_SCHEMA.md](docs/OUTPUT_SCHEMA.md)），
+- `--format json`：稳定的数据契约
   包含 `summary`、扫描文件列表、解析错误与每条发现的证据链。
 - `--format sarif`：SARIF 2.1.0，可上传 GitHub code scanning；包含行/列、规则索引、
   `partialFingerprints` 和辅助链的 `relatedLocations`。
@@ -174,7 +174,7 @@ lint、测试和构建步骤。
 
 `study/resolve_corpus.py` 仅在刻意刷新研究快照时使用（GitHub API 有速率限制）。
 `study/results/raw/*.json` 是每个项目的原始报告，`study/results/summary.csv` 是汇总表；
-完整结果、人工复核与局限讨论见 [docs/report/AsyncBlock_课程大作业报告.md](docs/report/AsyncBlock_课程大作业报告.md)。
+
 
 ## 已知局限与设计边界
 
